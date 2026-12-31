@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking Changes
+- The package is now `myotorch`. Change `import myoverse` to `import myotorch`.
+
+### Added
+- `RaulNetV18`, which uses `torch.compile`, and `RaulNetV19`, which uses factorized convolutions
+
+### Fixed
+- torch is limited to 2.11 or older, and torchaudio to 2.11.0 or older. torch 2.13 removed the named tensors that the transforms use.
+- `TimeWarp` no longer stops with an error each time it is applied
+- `TimeShift(fill="edge")` repeats the first or last sample of the signal, not a sample from inside it
+- `Pad` works with the modes `reflect`, `replicate` and `circular`, and with tensors without names
+
+## [2.0.1] - 2026-12-31
+
+Released as `myoverse`.
+
+### Fixed
+- The same limit for torch and torchaudio
+
 ## [2.0.0] - 2026-01-22
 
 ### Breaking Changes
