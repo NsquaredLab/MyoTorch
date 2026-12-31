@@ -510,18 +510,12 @@ class Pad(TensorTransform):
         dim_idx = get_dim_index(x, self.dim)
         names = x.names
 
-        x = x.rename(None)
-
-        # F.pad expects padding in reverse order: (last_dim, ..., first_dim)
-        # Each dim needs (left, right) padding
-        ndim = x.ndim
-        pad_list = [0] * (2 * ndim)
-        # dim_idx from the end
-        idx_from_end = ndim - 1 - dim_idx
-        pad_list[2 * idx_from_end] = self.padding[0]  # left
-        pad_list[2 * idx_from_end + 1] = self.padding[1]  # right
-
-        result = torch.nn.functional.pad(x, pad_list, mode=self.mode, value=self.value)
+        # F.pad pads the last dimension in every mode, but only for 2D or 3D input
+        x = x.rename(None).movedim(dim_idx, -1)
+        result = torch.nn.functional.pad(
+            x.reshape(-1, x.shape[-1]), self.padding, mode=self.mode, value=self.value
+        )
+        result = result.reshape(*x.shape[:-1], result.shape[-1]).movedim(-1, dim_idx)
 
         if names[0] is not None:
             result = result.rename(*names)
