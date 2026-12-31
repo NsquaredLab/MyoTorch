@@ -1,6 +1,6 @@
 [project]
 name = "MyoVerse"
-version = "2.0.0"
+version = "2.0.1"
 description = "AI toolkit for myocontrol research, processing EMG signals, kinematics, and kinetics using PyTorch."
 readme = "README.md"
 authors = [
@@ -24,9 +24,11 @@ dependencies = [
     "xrscipy>=0.4.0",  # scipy functions for xarray (dimension-aware signal processing)
     "zarr>=3.0.0",  # Zarr 3 with new API (ZarrIO abstraction handles compatibility)
     "zarrs>=0.2.0",  # Rust-based codec pipeline for faster I/O
-    "torch>=2.6.0",
+    # torch 2.13 removed the named tensors that the transforms use. On Linux, torchaudio 2.11.1 does
+    # not load with a torch older than that, and 2.11.0 goes with torch 2.11.
+    "torch>=2.6.0,<2.12",
     "torchvision>=0.21.0",
-    "torchaudio>=2.6.0",  # IIR biquad filters for temporal transforms
+    "torchaudio>=2.6.0,<2.11.1",  # IIR biquad filters for temporal transforms
 ]
 
 [tool.uv.sources]

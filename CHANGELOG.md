@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-31
+
+### Fixed
+- The transforms work in a new installation again. torch 2.13 removed the named tensors that they use, so `RMS` and the others stopped with `AttributeError: 'Tensor' object has no attribute 'names'`. This version installs torch 2.11 or older, and the torchaudio that goes with it.
+
 ## [2.0.0] - 2026-01-22
 
 ### Breaking Changes
