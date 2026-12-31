@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking Changes
 - The package is now `myotorch`. Change `import myoverse` to `import myotorch`.
+- **`Lowpass`/`Highpass`/`Bandpass` default filter changed**: the old torchaudio biquad cascade clamped every pass to [-1, 1] (saturating 94.7% of raw EMG samples) and started from zero filter state each call (~48% of a 320-sample window was startup transient). The new default is an unclamped scipy-designed Butterworth SOS run through `torchaudio.functional.lfilter` from zero state. Per-window pipelines must supply real history using the dataset's `context=filter.context_samples` (410 samples at 20 Hz / 2048 Hz), filter it, then crop with `Index(slice(-window_size, None), dim="time")`. The inaccurate edge-replication warmup and its `warmup`/`warmup_len` arguments have been removed. Outputs therefore change for any pipeline using the defaults. Checkpoints trained with the old preprocessing must use `Lowpass.legacy(...)` (and the matching `Highpass.legacy`/`Bandpass.legacy`), which reproduces the old behavior bit-for-bit; the EMBC presets now pin `Lowpass.legacy` for this reason. A one-time warning is emitted when a clamping config sees input outside [-1, 1]. Note: at the same `order`, the new true-Butterworth design is shallower than the legacy biquad cascade (order=4: −24 dB at 2× cutoff vs −49 dB, since the cascade stacked 4 biquads = 8 poles); pass `order=8` for comparable steepness.
 
 ### Added
 - `RaulNetV18`, which uses `torch.compile`, and `RaulNetV19`, which uses factorized convolutions
+- Window history for input modalities, with targets retaining their original window size. Context windows stay within continuous pieces using recorded or inferred split splices; old datasets without split ratios warn that 0.2/0.2 is assumed. With zero context, default window positions are unchanged; `respect_splices=True` opts into boundary handling.
 
 ### Fixed
 - torch is limited to 2.11 or older, and torchaudio to 2.11.0 or older. torch 2.13 removed the named tensors that the transforms use.
