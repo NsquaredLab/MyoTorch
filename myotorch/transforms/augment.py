@@ -226,7 +226,9 @@ class TimeWarp(TensorTransform):
         # Create sampling grid
         # grid_sample expects coordinates in [-1, 1]
         grid = warp_func / (n_samples - 1) * 2 - 1
-        grid = grid.view(1, 1, 1, -1).expand(x_flat.shape[0], 1, 1, -1)
+        # The signal is one row high, so the second coordinate is always 0
+        grid = torch.stack([grid, torch.zeros_like(grid)], dim=-1)
+        grid = grid.view(1, 1, -1, 2).expand(x_flat.shape[0], 1, -1, 2)
 
         # Apply warping
         warped = F.grid_sample(
@@ -434,13 +436,13 @@ class TimeShift(TensorTransform):
                 idx[dim_idx] = slice(0, shift)
                 edge_idx = [slice(None)] * x.ndim
                 edge_idx[dim_idx] = shift
-                result[tuple(idx)] = x[tuple(edge_idx)].unsqueeze(dim_idx)
+                result[tuple(idx)] = result[tuple(edge_idx)].unsqueeze(dim_idx)
             else:
                 idx = [slice(None)] * x.ndim
                 idx[dim_idx] = slice(shift, None)
                 edge_idx = [slice(None)] * x.ndim
                 edge_idx[dim_idx] = shift - 1
-                result[tuple(idx)] = x[tuple(edge_idx)].unsqueeze(dim_idx)
+                result[tuple(idx)] = result[tuple(edge_idx)].unsqueeze(dim_idx)
         # 'wrap' is default behavior of roll
 
         if names[0] is not None:
