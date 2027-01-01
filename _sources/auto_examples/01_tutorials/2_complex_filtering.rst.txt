@@ -480,7 +480,7 @@ A full pipeline with preprocessing, feature extraction, and normalization.
  .. code-block:: none
 
     Full pipeline output: ('channel', 'time') torch.Size([320, 204])
-    Mean: -0.000000, Std: 0.997553
+    Mean: 0.000000, Std: 0.997553
 
 
 
@@ -559,9 +559,9 @@ about which dimension is being processed.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.031 seconds)
+   **Total running time of the script:** (0 minutes 9.712 seconds)
 
-**Estimated memory usage:**  1430 MB
+**Estimated memory usage:**  1455 MB
 
 
 .. _sphx_glr_download_auto_examples_01_tutorials_2_complex_filtering.py:
